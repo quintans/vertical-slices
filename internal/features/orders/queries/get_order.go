@@ -9,6 +9,8 @@ import (
 	"github.com/quintans/vertical-slices/internal/features/orders/domain"
 )
 
+type GetOrderHandler func(ctx context.Context, id uuid.UUID) (*OrderDTO, error)
+
 type GetOrderRequest struct {
 	ID uuid.UUID `path:"id" doc:"Order ID"`
 }
@@ -25,9 +27,7 @@ type GetOrderResponse struct {
 	}
 }
 
-func RegisterGetOrderController(api huma.API, repo Getter) {
-	handler := NewGetOrderHandler(repo)
-
+func RegisterGetOrderController(api huma.API, handler GetOrderHandler) {
 	huma.Register(
 		api,
 		huma.Operation{
@@ -54,7 +54,7 @@ type Getter interface {
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.Order, error)
 }
 
-func NewGetOrderHandler(repo Getter) func(ctx context.Context, id uuid.UUID) (*OrderDTO, error) {
+func NewGetOrderHandler(repo Getter) GetOrderHandler {
 	return func(ctx context.Context, id uuid.UUID) (*OrderDTO, error) {
 		product, err := repo.GetByID(ctx, id)
 		if err != nil {

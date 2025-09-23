@@ -9,6 +9,8 @@ import (
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
 )
 
+type CreateProductHandler func(ctx context.Context, cmd *CreateProductCommand) (uuid.UUID, error)
+
 // CreateProductCommand is a command for creating a product.
 type CreateProductCommand struct {
 	SKU   string  `json:"sku" path:"sku" maxLength:"15" example:"P001" doc:"Product SKU"`
@@ -22,9 +24,7 @@ type CreateProductResponse struct {
 	}
 }
 
-func RegisterCreateProductController(api huma.API, repo Creater) {
-	handler := NewCreateProductHandler(repo)
-
+func RegisterCreateProductController(api huma.API, handler CreateProductHandler) {
 	huma.Register(
 		api,
 		huma.Operation{
@@ -52,7 +52,7 @@ type Creater interface {
 	Create(ctx context.Context, product *domain.Product) error
 }
 
-func NewCreateProductHandler(repo Creater) func(ctx context.Context, cmd *CreateProductCommand) (uuid.UUID, error) {
+func NewCreateProductHandler(repo Creater) CreateProductHandler {
 	return func(ctx context.Context, cmd *CreateProductCommand) (uuid.UUID, error) {
 		p := domain.NewProduct(cmd.SKU, cmd.Name, cmd.Price, 0)
 

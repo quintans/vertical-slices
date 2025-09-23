@@ -9,6 +9,8 @@ import (
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
 )
 
+type GetProductHandler func(ctx context.Context, id uuid.UUID) (*ProductDTO, error)
+
 type GetProductRequest struct {
 	ID uuid.UUID `path:"id" doc:"Product ID"`
 }
@@ -26,9 +28,7 @@ type GetProductResponse struct {
 	}
 }
 
-func RegisterGetProductController(api huma.API, repo Getter) {
-	handler := NewGetProductHandler(repo)
-
+func RegisterGetProductController(api huma.API, handler GetProductHandler) {
 	huma.Register(
 		api,
 		huma.Operation{
@@ -55,7 +55,7 @@ type Getter interface {
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.Product, error)
 }
 
-func NewGetProductHandler(repo Getter) func(ctx context.Context, id uuid.UUID) (*ProductDTO, error) {
+func NewGetProductHandler(repo Getter) GetProductHandler {
 	return func(ctx context.Context, id uuid.UUID) (*ProductDTO, error) {
 		product, err := repo.GetByID(ctx, id)
 		if err != nil {

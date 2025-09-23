@@ -9,6 +9,8 @@ import (
 	"github.com/quintans/vertical-slices/internal/features/orders/domain"
 )
 
+type CreateOrderHandler func(ctx context.Context, cmd *CreateOrderCommand) (uuid.UUID, error)
+
 type CreateOrderCommand struct {
 	ProductID uuid.UUID `json:"productId" path:"productId" example:"00000000-0000-0000-0000-000000000000" doc:"Product ID"`
 	Quantity  int       `json:"quantity" path:"quantity" example:"1" doc:"Quantity"`
@@ -20,9 +22,7 @@ type CreateOrderResponse struct {
 	}
 }
 
-func RegisterCreateOrderController(api huma.API, repo Creater, policy domain.CreateOrderPolicy) {
-	handler := NewCreateOrderHandler(repo, policy)
-
+func RegisterCreateOrderController(api huma.API, handler CreateOrderHandler) {
 	huma.Register(
 		api,
 		huma.Operation{
@@ -50,7 +50,7 @@ type Creater interface {
 	Create(ctx context.Context, order *domain.Order) error
 }
 
-func NewCreateOrderHandler(repo Creater, policy domain.CreateOrderPolicy) func(ctx context.Context, cmd *CreateOrderCommand) (uuid.UUID, error) {
+func NewCreateOrderHandler(repo Creater, policy domain.CreateOrderPolicy) CreateOrderHandler {
 	return func(ctx context.Context, cmd *CreateOrderCommand) (uuid.UUID, error) {
 		order, err := domain.NewOrder(ctx, cmd.ProductID, cmd.Quantity, policy)
 		if err != nil {

@@ -46,15 +46,15 @@ func WireProductEventHandlers(c *Config) {
 }
 
 func WireProductAPI(c *Config, api huma.API) {
-	prdCmd.RegisterCreateProductController(api, c.ProductsRepo)
-	prdCmd.RegisterDeleteProductController(api, c.ProductsRepo)
-	prdQry.RegisterGetProductController(api, c.ProductsRepo)
-	prdQry.RegisterListProductsController(api, c.ProductsRepo)
+	prdCmd.RegisterCreateProductController(api, prdCmd.NewCreateProductHandler(c.ProductsRepo))
+	prdCmd.RegisterDeleteProductController(api, prdCmd.NewDeleteProductHandler(c.ProductsRepo))
+	prdQry.RegisterGetProductController(api, prdQry.NewGetProductHandler(c.ProductsRepo))
+	prdQry.RegisterListProductsController(api, prdQry.NewListProductsHandler(c.ProductsRepo))
 }
 
 func WireOrderAPI(c *Config, api huma.API) {
-	ordCmd.RegisterCreateOrderController(api, c.OrdersRepo, c.ProductsRepo)
-	ordCmd.RegisterDeleteOrderController(api, c.OrdersRepo)
-	ordQry.RegisterGetOrderController(api, c.OrdersRepo)
-	ordQry.RegisterListOrdersController(api, c.OrdersRepo)
+	ordCmd.RegisterCreateOrderController(api, ordCmd.NewCreateOrderHandler(c.OrdersRepo, c.ProductsRepo))
+	ordCmd.RegisterDeleteOrderController(api, ordCmd.NewDeleteOrderHandler(c.OrdersRepo))
+	ordQry.RegisterGetOrderController(api, ordQry.NewGetOrderHandler(c.OrdersRepo))
+	ordQry.RegisterListOrdersController(api, ordQry.NewListOrdersHandler(c.OrdersRepo))
 }

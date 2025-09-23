@@ -9,6 +9,8 @@ import (
 	"github.com/quintans/vertical-slices/internal/features/orders/domain"
 )
 
+type ListOrdersHandler func(ctx context.Context) ([]ListItemOrderDTO, error)
+
 type ListItemOrderDTO struct {
 	ID        uuid.UUID `json:"id" path:"id" example:"00000000-0000-0000-0000-000000000000" doc:"Product ID"`
 	ProductID uuid.UUID `json:"productId" path:"productId" example:"00000000-0000-0000-0000-000000000000" doc:"Product ID"`
@@ -21,9 +23,7 @@ type ListOrdersResponse struct {
 	}
 }
 
-func RegisterListOrdersController(api huma.API, repo Lister) {
-	handler := NewListOrdersHandler(repo)
-
+func RegisterListOrdersController(api huma.API, handler ListOrdersHandler) {
 	huma.Register(
 		api,
 		huma.Operation{
@@ -50,7 +50,7 @@ type Lister interface {
 	ListAll(ctx context.Context) ([]*domain.Order, error)
 }
 
-func NewListOrdersHandler(repo Lister) func(ctx context.Context) ([]ListItemOrderDTO, error) {
+func NewListOrdersHandler(repo Lister) ListOrdersHandler {
 	return func(ctx context.Context) ([]ListItemOrderDTO, error) {
 		orders, err := repo.ListAll(ctx)
 		if err != nil {

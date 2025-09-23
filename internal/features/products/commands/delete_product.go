@@ -9,13 +9,13 @@ import (
 	"github.com/google/uuid"
 )
 
+type DeleteProductHandler func(ctx context.Context, id uuid.UUID) error
+
 type DeleteProductCommand struct {
 	ID uuid.UUID `path:"id" doc:"Product ID"`
 }
 
-func RegisterDeleteProductController(api huma.API, repo Deleter) {
-	handler := NewDeleteProductHandler(repo)
-
+func RegisterDeleteProductController(api huma.API, handler DeleteProductHandler) {
 	huma.Register(
 		api,
 		huma.Operation{
@@ -37,7 +37,7 @@ type Deleter interface {
 	Delete(ctx context.Context, id uuid.UUID) error
 }
 
-func NewDeleteProductHandler(repo Deleter) func(ctx context.Context, id uuid.UUID) error {
+func NewDeleteProductHandler(repo Deleter) DeleteProductHandler {
 	return func(ctx context.Context, id uuid.UUID) error {
 		err := repo.Delete(ctx, id)
 		if err != nil {

@@ -9,6 +9,8 @@ import (
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
 )
 
+type ListProductsHandler func(ctx context.Context) ([]ListItemProductDTO, error)
+
 type ListItemProductDTO struct {
 	ID    uuid.UUID `json:"id" path:"id" example:"00000000-0000-0000-0000-000000000000" doc:"Product ID"`
 	SKU   string    `json:"sku" path:"sku" maxLength:"15" example:"P001" doc:"Product SKU"`
@@ -22,9 +24,7 @@ type ListProductsResponse struct {
 	}
 }
 
-func RegisterListProductsController(api huma.API, repo Lister) {
-	handler := NewListProductsHandler(repo)
-
+func RegisterListProductsController(api huma.API, handler ListProductsHandler) {
 	huma.Register(
 		api,
 		huma.Operation{
@@ -51,7 +51,7 @@ type Lister interface {
 	ListAll(ctx context.Context) ([]*domain.Product, error)
 }
 
-func NewListProductsHandler(repo Lister) func(ctx context.Context) ([]ListItemProductDTO, error) {
+func NewListProductsHandler(repo Lister) ListProductsHandler {
 	return func(ctx context.Context) ([]ListItemProductDTO, error) {
 		products, err := repo.ListAll(ctx)
 		if err != nil {
