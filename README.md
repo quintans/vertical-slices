@@ -15,8 +15,7 @@ This project includes two primary domains:
 
 When creating an order:
 
-1. The system checks if there is enough product stock.
-    - the feature slice receives an implementation from the products slice, that respects the policy interface of the Order creation.
+1. The system checks if there is enough product stock via a policy.
 2. If stock is available, the order is created and the stock is decremented.
 
 This showcases how to keep slices decoupled through **interfaces** and **domain events**, allowing clear communication between the `Orders` and `Products` slices.

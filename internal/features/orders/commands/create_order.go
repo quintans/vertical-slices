@@ -50,7 +50,25 @@ type Creater interface {
 	Create(ctx context.Context, order *domain.Order) error
 }
 
-func NewCreateOrderHandler(repo Creater, policy domain.CreateOrderPolicy) CreateOrderHandler {
+type ProductRepo interface {
+	GetProductQuantity(ctx context.Context, id uuid.UUID) (int, error)
+}
+
+// createOrderPolicy implements domain.CreateOrderPolicy
+// to enforce business rules during order creation.
+// We could have passed directly the ProductRepo to the domain layer,
+// but this demonstrates that this is the place to implement policies.
+type createOrderPolicy struct {
+	productRepo ProductRepo
+}
+
+func (p createOrderPolicy) GetProductQuantity(ctx context.Context, id uuid.UUID) (int, error) {
+	return p.productRepo.GetProductQuantity(ctx, id)
+}
+
+func NewCreateOrderHandler(repo Creater, productRepo ProductRepo) CreateOrderHandler {
+	policy := createOrderPolicy{productRepo: productRepo}
+
 	return func(ctx context.Context, cmd *CreateOrderCommand) (uuid.UUID, error) {
 		order, err := domain.NewOrder(ctx, cmd.ProductID, cmd.Quantity, policy)
 		if err != nil {
