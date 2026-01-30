@@ -2,6 +2,7 @@ package queries
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -41,7 +42,7 @@ func RegisterGetProductController(api huma.API, handler GetProductHandler) {
 		func(ctx context.Context, input *GetProductRequest) (*GetProductResponse, error) {
 			product, err := handler(ctx, input.ID)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("getting product controller: %w", err)
 			}
 
 			r := &GetProductResponse{}
@@ -59,7 +60,7 @@ func NewGetProductHandler(repo Getter) GetProductHandler {
 	return func(ctx context.Context, id uuid.UUID) (*ProductDTO, error) {
 		product, err := repo.GetByID(ctx, id)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("getting product handler: %w", err)
 		}
 
 		return &ProductDTO{

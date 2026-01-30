@@ -2,6 +2,7 @@ package queries
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -37,7 +38,7 @@ func RegisterListProductsController(api huma.API, handler ListProductsHandler) {
 		func(ctx context.Context, _ *struct{}) (*ListProductsResponse, error) {
 			products, err := handler(ctx)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("listing products controller: %w", err)
 			}
 
 			r := &ListProductsResponse{}
@@ -55,7 +56,7 @@ func NewListProductsHandler(repo Lister) ListProductsHandler {
 	return func(ctx context.Context) ([]ListItemProductDTO, error) {
 		products, err := repo.ListAll(ctx)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("listing products handler: %w", err)
 		}
 
 		var dtos []ListItemProductDTO

@@ -27,8 +27,11 @@ func RegisterDeleteProductController(api huma.API, handler DeleteProductHandler)
 		},
 		func(ctx context.Context, cmd *DeleteProductCommand) (*struct{}, error) {
 			err := handler(ctx, cmd.ID)
+			if err != nil {
+				return nil, fmt.Errorf("deleting product controller: %w", err)
+			}
 
-			return nil, err
+			return nil, nil
 		},
 	)
 }
@@ -41,7 +44,7 @@ func NewDeleteProductHandler(repo Deleter) DeleteProductHandler {
 	return func(ctx context.Context, id uuid.UUID) error {
 		err := repo.Delete(ctx, id)
 		if err != nil {
-			return fmt.Errorf("deleting product (%s): %w", id, err)
+			return fmt.Errorf("deleting product handler: %w", err)
 		}
 
 		return nil

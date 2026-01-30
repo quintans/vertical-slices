@@ -28,8 +28,11 @@ func RegisterDeleteOrderController(api huma.API, handler DeleteOrderHandler) {
 		},
 		func(ctx context.Context, cmd *DeleteOrderCommand) (*struct{}, error) {
 			err := handler(ctx, cmd.ID)
+			if err != nil {
+				return nil, fmt.Errorf("deleting order controller: %w", err)
+			}
 
-			return nil, err
+			return nil, nil
 		},
 	)
 }
@@ -42,7 +45,7 @@ func NewDeleteOrderHandler(repo Deleter) DeleteOrderHandler {
 	return func(ctx context.Context, id uuid.UUID) error {
 		err := repo.Delete(ctx, id)
 		if err != nil {
-			return fmt.Errorf("deleting order (%s): %w", id, err)
+			return fmt.Errorf("deleting order handler: %w", err)
 		}
 
 		return nil

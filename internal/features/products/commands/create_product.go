@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -38,7 +39,7 @@ func RegisterCreateProductController(api huma.API, handler CreateProductHandler)
 		func(ctx context.Context, cmd *CreateProductCommand) (*CreateProductResponse, error) {
 			id, err := handler(ctx, cmd)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("creating product controller: %w", err)
 			}
 
 			r := &CreateProductResponse{}
@@ -58,7 +59,7 @@ func NewCreateProductHandler(repo Creater) CreateProductHandler {
 
 		err := repo.Create(ctx, p)
 		if err != nil {
-			return uuid.Nil, err
+			return uuid.Nil, fmt.Errorf("creating product handler: %w", err)
 		}
 
 		return p.ID(), nil

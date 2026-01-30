@@ -2,6 +2,7 @@ package domain
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/google/uuid"
 )
@@ -56,7 +57,7 @@ func (p *Product) IncreaseStock(quantity int) {
 
 func (p *Product) DecreaseStock(quantity int) error {
 	if p.quantity < quantity {
-		return ErrInsufficientStock
+		return fmt.Errorf("insufficient stock: have %d, want %d: %w", p.quantity, quantity, ErrInsufficientStock)
 	}
 	p.quantity -= quantity
 	return nil

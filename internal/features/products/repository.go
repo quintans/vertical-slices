@@ -12,70 +12,69 @@ import (
 )
 
 type Repo struct {
-	db *infra.DB[*domain.Product]
+	db *infra.FakeDB[*domain.Product]
 }
 
 func NewRepository() *Repo {
 	return &Repo{
-		db: infra.NewDB[*domain.Product](),
+		db: infra.NewFakeDB[*domain.Product](),
 	}
 }
 
-func (r *Repo) GetByID(_ context.Context, id uuid.UUID) (*domain.Product, error) {
-	p, err := r.db.GetByID(id)
+func (r *Repo) GetByID(ctx context.Context, id uuid.UUID) (*domain.Product, error) {
+	p, err := r.db.GetByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, infra.ErrDoesNotExist) {
-			return nil, fails.ErrNotFound
+			err = fails.ErrNotFound
 		}
-		return nil, err
+		return nil, fmt.Errorf("[products repository] getting product by id '%s': %w", id, err)
 	}
 
 	return p, nil
 }
 
-func (r *Repo) ListAll(_ context.Context) ([]*domain.Product, error) {
-	data := r.db.ListAll()
+func (r *Repo) ListAll(ctx context.Context) ([]*domain.Product, error) {
+	data := r.db.ListAll(ctx)
 	return data, nil
 }
 
-func (r *Repo) Create(_ context.Context, p *domain.Product) error {
-	err := r.db.Create(p.ID(), p)
+func (r *Repo) Create(ctx context.Context, p *domain.Product) error {
+	err := r.db.Create(ctx, p.ID(), p)
 	if err != nil {
 		if errors.Is(err, infra.ErrUniquenessViolation) {
-			return fails.ErrAlreadyExists
+			err = fails.ErrAlreadyExists
 		}
-		return err
+		return fmt.Errorf("[products repository] creating product: %w", err)
 	}
 	return nil
 }
 
-func (r *Repo) Delete(_ context.Context, id uuid.UUID) error {
-	r.db.Delete(id)
+func (r *Repo) Delete(ctx context.Context, id uuid.UUID) error {
+	r.db.Delete(ctx, id)
 	return nil
 }
 
 func (r *Repo) Update(ctx context.Context, id uuid.UUID, handler func(context.Context, *domain.Product) error) error {
-	err := r.db.Update(id, func(p *domain.Product) (*domain.Product, error) {
-		err := handler(ctx, p)
-		return p, err
+	err := r.db.Update(ctx, id, func(p *domain.Product) (*domain.Product, error) {
+		return p, handler(ctx, p)
 	})
 	if err != nil {
 		if errors.Is(err, infra.ErrDoesNotExist) {
-			return fails.ErrNotFound
+			err = fails.ErrNotFound
 		}
-		return err
+		return fmt.Errorf("[products repository] updating product by id '%s': %w", id, err)
 	}
 
 	return nil
 }
 
-func (r *Repo) GetProductQuantity(_ context.Context, id uuid.UUID) (int, error) {
-	p, err := r.db.GetByID(id)
+func (r *Repo) GetProductQuantity(ctx context.Context, id uuid.UUID) (int, error) {
+	p, err := r.db.GetByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, infra.ErrDoesNotExist) {
-			return 0, fmt.Errorf("no product with id '%s': %w", id, fails.ErrNotFound)
+			err = fails.ErrNotFound
 		}
-		return 0, err
+		return 0, fmt.Errorf("[products repository] getting product quantity by id '%s': %w", id, err)
 	}
 
 	return p.Quantity(), nil

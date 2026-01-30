@@ -2,6 +2,7 @@ package eventhandlers
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/google/uuid"
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
@@ -15,8 +16,12 @@ type Updater interface {
 
 func NewOrderCreatedHandler(repo Updater) eventbus.Handler[events.OrderCreated] {
 	return func(ctx context.Context, m events.OrderCreated) error {
-		return repo.Update(ctx, m.ProductID, func(ctx context.Context, p *domain.Product) error {
+		err := repo.Update(ctx, m.ProductID, func(ctx context.Context, p *domain.Product) error {
 			return p.DecreaseStock(m.Quantity)
 		})
+		if err != nil {
+			return fmt.Errorf("order created handler: %w", err)
+		}
+		return nil
 	}
 }
