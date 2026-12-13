@@ -1,6 +1,11 @@
 package config
 
 import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"strings"
+
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/quintans/vertical-slices/internal/lib/eventbus"
 
@@ -42,7 +47,27 @@ func WireRepositories(c *Config) {
 }
 
 func WireProductEventHandlers(c *Config) {
-	eventbus.Register(c.EventBus, eventhandlers.NewOrderCreatedHandler(c.ProductsRepo))
+	c.EventBus.Listen(eventhandlers.NewOrderCreatedHandler(c.ProductsRepo))
+
+	// register a fake MQ sender
+	type Message struct {
+		Subject string // NATS subject
+		Content string
+	}
+
+	c.EventBus.ListenAll(func(ctx context.Context, e eventbus.Event) error {
+		content, err := json.Marshal(e)
+		if err != nil {
+			return err
+		}
+		msg := Message{
+			Subject: strings.Replace(e.Kind(), ".", "."+e.AggregateID().String()+".", 1),
+			Content: string(content),
+		}
+
+		fmt.Printf("fake send to a MQ: %v\n", msg)
+		return nil
+	})
 }
 
 func WireProductAPI(c *Config, api huma.API) {

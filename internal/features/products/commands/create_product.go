@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"net/http"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
 )
 
@@ -59,7 +60,7 @@ func NewCreateProductHandler(repo Creater) CreateProductHandler {
 
 		err := repo.Create(ctx, p)
 		if err != nil {
-			return uuid.Nil, fmt.Errorf("creating product handler: %w", err)
+			return uuid.Nil(), fmt.Errorf("creating product handler: %w", err)
 		}
 
 		return p.ID(), nil

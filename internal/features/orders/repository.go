@@ -5,7 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"github.com/quintans/vertical-slices/internal/features/orders/domain"
 	"github.com/quintans/vertical-slices/internal/infra"
 	"github.com/quintans/vertical-slices/internal/shared"

@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"net/http"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 	"github.com/quintans/vertical-slices/internal/features/orders/domain"
 )
 
@@ -73,12 +74,12 @@ func NewCreateOrderHandler(repo Creater, productRepo ProductRepo) CreateOrderHan
 	return func(ctx context.Context, cmd *CreateOrderCommand) (uuid.UUID, error) {
 		order, err := domain.NewOrder(ctx, cmd.ProductID, cmd.Quantity, policy)
 		if err != nil {
-			return uuid.Nil, fmt.Errorf("creating order handler: %w", err)
+			return uuid.Nil(), fmt.Errorf("creating order handler: %w", err)
 		}
 
 		err = repo.Create(ctx, order)
 		if err != nil {
-			return uuid.Nil, fmt.Errorf("saving order handler: %w", err)
+			return uuid.Nil(), fmt.Errorf("saving order handler: %w", err)
 		}
 
 		return order.ID(), nil

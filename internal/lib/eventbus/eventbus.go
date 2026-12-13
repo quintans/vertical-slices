@@ -2,46 +2,67 @@ package eventbus
 
 import (
 	"context"
+	"uuid"
 )
 
-type Handler[T Message] func(context.Context, T) error
+type Listener[T Event] func(context.Context, T) error
+type EventListener func(context.Context, Event) error
 
-type Message interface {
+type Event interface {
 	Kind() string
+	AggregateID() uuid.UUID
 }
 
 type Bus struct {
-	handlers map[string][]Handler[Message]
+	listeners    map[string][]Listener[Event]
+	evtListeners []EventListener
 }
 
 func New() *Bus {
 	return &Bus{
-		handlers: make(map[string][]Handler[Message]),
+		listeners:    make(map[string][]Listener[Event]),
+		evtListeners: []EventListener{},
 	}
 }
 
-func Register[T Message](bus *Bus, handler func(context.Context, T) error) {
+// Listen registers an event listener for a specific event type
+func (b *Bus) Listen[T Event](listener func(context.Context, T) error) {
 	var zero T
 	kind := zero.Kind()
 
-	handlers := bus.handlers[kind]
-	if handlers == nil {
-		handlers = []Handler[Message]{}
+	listeners := b.listeners[kind]
+	if listeners == nil {
+		listeners = []Listener[Event]{}
 	}
 
-	handlers = append(handlers, func(ctx context.Context, m Message) error {
-		return handler(ctx, m.(T))
+	listeners = append(listeners, func(ctx context.Context, m Event) error {
+		return listener(ctx, m.(T))
 	})
 
-	bus.handlers[kind] = handlers
+	b.listeners[kind] = listeners
 }
 
-func (b *Bus) Publish(ctx context.Context, msgs ...Message) error {
-	for k := range msgs {
-		handlers := b.handlers[msgs[k].Kind()]
+// ListenAll registers an event listener for all events
+//
+// For example, using the outbox pattern and serialize all events into a table
+func (b *Bus) ListenAll(listener func(context.Context, Event) error) {
+	b.evtListeners = append(b.evtListeners, listener)
+}
 
-		for _, handler := range handlers {
-			return handler(ctx, msgs[k])
+func (b *Bus) Publish(ctx context.Context, msgs ...Event) error {
+	for k := range msgs {
+		for _, h := range b.evtListeners {
+			if err := h(ctx, msgs[k]); err != nil {
+				return err
+			}
+		}
+
+		listeners := b.listeners[msgs[k].Kind()]
+
+		for _, listener := range listeners {
+			if err := listener(ctx, msgs[k]); err != nil {
+				return err
+			}
 		}
 	}
 

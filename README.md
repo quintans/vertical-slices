@@ -20,7 +20,7 @@ When creating an order:
 
 This showcases how to keep slices decoupled through **interfaces** and **domain events**, allowing clear communication between the `Orders` and `Products` slices.
 
-> NB: in a slice, no model from another slice can be referred. When we need to pass to pass data from one slice to another, we declare the data structure in the shared package, as we did for `events.OrderCreated`
+> NB: in a slice, no model from another slice can be referred. When we need to pass data from one slice to another, we declare the data structure in the shared package, as we did for `events.OrderCreated`
 
 ---
 

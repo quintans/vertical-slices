@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/google/uuid"
+	"uuid"
 )
 
 var ErrInsufficientStock = errors.New("insufficient stock")

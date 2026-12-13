@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"net/http"
 
+	"uuid"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/google/uuid"
 )
 
 type DeleteOrderHandler func(ctx context.Context, id uuid.UUID) error

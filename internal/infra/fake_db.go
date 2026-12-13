@@ -6,7 +6,7 @@ import (
 	"maps"
 	"sync"
 
-	"github.com/google/uuid"
+	"uuid"
 )
 
 var (

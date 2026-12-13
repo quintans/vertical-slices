@@ -1,11 +1,10 @@
 module github.com/quintans/vertical-slices
 
-go 1.24
+go 1.27
 
 require (
 	github.com/danielgtaylor/huma/v2 v2.31.0
-	github.com/go-chi/chi/v5 v5.1.0
-	github.com/google/uuid v1.6.0
+	github.com/go-chi/chi/v5 v5.5.0
 )
 
 require (

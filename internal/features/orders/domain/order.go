@@ -5,7 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"github.com/quintans/vertical-slices/internal/lib/eventbus"
 	"github.com/quintans/vertical-slices/internal/shared/events"
 )
@@ -17,7 +18,7 @@ type Order struct {
 	productId uuid.UUID
 	quantity  int
 
-	events []eventbus.Message
+	events []eventbus.Event
 }
 
 type CreateOrderPolicy interface {
@@ -40,9 +41,9 @@ func NewOrder(ctx context.Context, productId uuid.UUID, quantity int, policy Cre
 		productId: productId,
 		quantity:  quantity,
 
-		events: []eventbus.Message{
+		events: []eventbus.Event{
 			events.OrderCreated{
-				ID:        id,
+				OrderID:   id,
 				ProductID: productId,
 				Quantity:  quantity,
 			},
@@ -62,7 +63,7 @@ func (p *Order) Quantity() int {
 	return p.quantity
 }
 
-func (p *Order) Events() []eventbus.Message {
+func (p *Order) Events() []eventbus.Event {
 	return p.events
 }
 
