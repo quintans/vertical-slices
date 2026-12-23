@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -23,5 +24,7 @@ func main() {
 	config.WireOrderAPI(c, api)
 
 	// Start the server!
-	http.ListenAndServe("127.0.0.1:8888", router)
+	if err := http.ListenAndServe("127.0.0.1:8888", router); err != nil {
+		log.Fatalf("running server: %v", err)
+	}
 }

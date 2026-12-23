@@ -8,6 +8,7 @@ import (
 	"uuid"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/quintans/vertical-slices/internal/shared"
 )
 
 type DeleteOrderHandler func(ctx context.Context, id uuid.UUID) error
@@ -30,7 +31,7 @@ func RegisterDeleteOrderController(api huma.API, handler DeleteOrderHandler) {
 		func(ctx context.Context, cmd *DeleteOrderCommand) (*struct{}, error) {
 			err := handler(ctx, cmd.ID)
 			if err != nil {
-				return nil, fmt.Errorf("deleting order controller: %w", err)
+				return nil, shared.APIError(fmt.Errorf("deleting order controller: %w", err))
 			}
 
 			return nil, nil

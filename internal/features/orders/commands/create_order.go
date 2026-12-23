@@ -9,13 +9,18 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/quintans/vertical-slices/internal/features/orders/domain"
+	"github.com/quintans/vertical-slices/internal/shared"
 )
 
 type CreateOrderHandler func(ctx context.Context, cmd *CreateOrderCommand) (uuid.UUID, error)
 
 type CreateOrderCommand struct {
-	ProductID uuid.UUID `json:"productId" path:"productId" example:"00000000-0000-0000-0000-000000000000" doc:"Product ID"`
-	Quantity  int       `json:"quantity" path:"quantity" example:"1" doc:"Quantity"`
+	ProductID uuid.UUID `json:"productId" example:"00000000-0000-0000-0000-000000000000" doc:"Product ID"`
+	Quantity  int       `json:"quantity" minimum:"1" example:"1" doc:"Quantity"`
+}
+
+type CreateOrderRequest struct {
+	Body CreateOrderCommand
 }
 
 type CreateOrderResponse struct {
@@ -35,10 +40,10 @@ func RegisterCreateOrderController(api huma.API, handler CreateOrderHandler) {
 			Description: "Create a new Order for a given product ID and quantity",
 			Tags:        []string{"orders"},
 		},
-		func(ctx context.Context, cmd *CreateOrderCommand) (*CreateOrderResponse, error) {
-			id, err := handler(ctx, cmd)
+		func(ctx context.Context, input *CreateOrderRequest) (*CreateOrderResponse, error) {
+			id, err := handler(ctx, &input.Body)
 			if err != nil {
-				return nil, fmt.Errorf("creating order controller: %w", err)
+				return nil, shared.APIError(fmt.Errorf("creating order controller: %w", err))
 			}
 
 			r := &CreateOrderResponse{}

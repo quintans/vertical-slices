@@ -9,6 +9,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
+	"github.com/quintans/vertical-slices/internal/shared"
 )
 
 type ListProductsHandler func(ctx context.Context) ([]ListItemProductDTO, error)
@@ -39,7 +40,7 @@ func RegisterListProductsController(api huma.API, handler ListProductsHandler) {
 		func(ctx context.Context, _ *struct{}) (*ListProductsResponse, error) {
 			products, err := handler(ctx)
 			if err != nil {
-				return nil, fmt.Errorf("listing products controller: %w", err)
+				return nil, shared.APIError(fmt.Errorf("listing products controller: %w", err))
 			}
 
 			r := &ListProductsResponse{}
@@ -60,7 +61,7 @@ func NewListProductsHandler(repo Lister) ListProductsHandler {
 			return nil, fmt.Errorf("listing products handler: %w", err)
 		}
 
-		var dtos []ListItemProductDTO
+		dtos := make([]ListItemProductDTO, 0, len(products))
 		for _, p := range products {
 			dtos = append(dtos, ListItemProductDTO{
 				ID:    p.ID(),

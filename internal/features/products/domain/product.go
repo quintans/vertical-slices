@@ -1,13 +1,14 @@
 package domain
 
 import (
-	"errors"
 	"fmt"
 
 	"uuid"
+
+	"github.com/quintans/vertical-slices/internal/shared/fails"
 )
 
-var ErrInsufficientStock = errors.New("insufficient stock")
+var ErrInsufficientStock = fails.New(fails.ErrConflict, "insufficient stock")
 
 // Product represents a product in our catalog.
 type Product struct {

@@ -9,12 +9,13 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/quintans/vertical-slices/internal/features/orders/domain"
+	"github.com/quintans/vertical-slices/internal/shared"
 )
 
 type ListOrdersHandler func(ctx context.Context) ([]ListItemOrderDTO, error)
 
 type ListItemOrderDTO struct {
-	ID        uuid.UUID `json:"id" path:"id" example:"00000000-0000-0000-0000-000000000000" doc:"Product ID"`
+	ID        uuid.UUID `json:"id" path:"id" example:"00000000-0000-0000-0000-000000000000" doc:"Order ID"`
 	ProductID uuid.UUID `json:"productId" path:"productId" example:"00000000-0000-0000-0000-000000000000" doc:"Product ID"`
 	Quantity  int       `json:"quantity" path:"quantity" example:"1" doc:"Quantity"`
 }
@@ -38,7 +39,7 @@ func RegisterListOrdersController(api huma.API, handler ListOrdersHandler) {
 		func(ctx context.Context, _ *struct{}) (*ListOrdersResponse, error) {
 			products, err := handler(ctx)
 			if err != nil {
-				return nil, fmt.Errorf("listing orders controller: %w", err)
+				return nil, shared.APIError(fmt.Errorf("listing orders controller: %w", err))
 			}
 
 			r := &ListOrdersResponse{}
@@ -59,7 +60,7 @@ func NewListOrdersHandler(repo Lister) ListOrdersHandler {
 			return nil, fmt.Errorf("listing orders handler: %w", err)
 		}
 
-		var dtos []ListItemOrderDTO
+		dtos := make([]ListItemOrderDTO, 0, len(orders))
 		for _, p := range orders {
 			dtos = append(dtos, ListItemOrderDTO{
 				ID:        p.ID(),

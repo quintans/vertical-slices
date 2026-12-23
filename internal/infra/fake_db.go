@@ -14,6 +14,10 @@ var (
 	ErrUniquenessViolation = errors.New("uniqueness violation")
 )
 
+// FakeDB is an in-memory table of records of type T.
+//
+// Like in a real database, what is read or written is a copy of the stored record.
+// For this to hold, T must be a plain struct, without pointers, slices or maps.
 type FakeDB[T any] struct {
 	data  map[uuid.UUID]T
 	mutex sync.RWMutex
@@ -26,7 +30,7 @@ func NewFakeDB[T any]() *FakeDB[T] {
 }
 
 func (r *FakeDB[T]) GetByID(ctx context.Context, id uuid.UUID) (T, error) {
-	if IsLocked(ctx) {
+	if !r.isLocked(ctx) {
 		r.mutex.RLock()
 		defer r.mutex.RUnlock()
 	}
@@ -40,7 +44,7 @@ func (r *FakeDB[T]) GetByID(ctx context.Context, id uuid.UUID) (T, error) {
 }
 
 func (r *FakeDB[T]) ListAll(ctx context.Context) []T {
-	if IsLocked(ctx) {
+	if !r.isLocked(ctx) {
 		r.mutex.RLock()
 		defer r.mutex.RUnlock()
 	}
@@ -53,7 +57,7 @@ func (r *FakeDB[T]) ListAll(ctx context.Context) []T {
 }
 
 func (r *FakeDB[T]) Create(ctx context.Context, id uuid.UUID, p T) error {
-	if IsLocked(ctx) {
+	if !r.isLocked(ctx) {
 		r.mutex.Lock()
 		defer r.mutex.Unlock()
 	}
@@ -67,7 +71,7 @@ func (r *FakeDB[T]) Create(ctx context.Context, id uuid.UUID, p T) error {
 }
 
 func (r *FakeDB[T]) Delete(ctx context.Context, id uuid.UUID) {
-	if IsLocked(ctx) {
+	if !r.isLocked(ctx) {
 		r.mutex.Lock()
 		defer r.mutex.Unlock()
 	}
@@ -76,7 +80,7 @@ func (r *FakeDB[T]) Delete(ctx context.Context, id uuid.UUID) {
 }
 
 func (r *FakeDB[T]) Update(ctx context.Context, id uuid.UUID, fn func(p T) (T, error)) error {
-	if IsLocked(ctx) {
+	if !r.isLocked(ctx) {
 		r.mutex.Lock()
 		defer r.mutex.Unlock()
 	}
@@ -97,14 +101,14 @@ func (r *FakeDB[T]) Update(ctx context.Context, id uuid.UUID, fn func(p T) (T, e
 }
 
 func (r *FakeDB[T]) Tx(ctx context.Context, fn func(ctx context.Context) error) error {
-	if IsLocked(ctx) {
+	if r.isLocked(ctx) {
 		// already in a transaction
 		return fn(ctx)
 	}
 
 	r.mutex.Lock()
 	defer r.mutex.Unlock()
-	ctx = WithLock(ctx)
+	ctx = r.withLock(ctx)
 
 	// copy data to simulate transaction
 	originalData := make(map[uuid.UUID]T, len(r.data))
@@ -120,13 +124,17 @@ func (r *FakeDB[T]) Tx(ctx context.Context, fn func(ctx context.Context) error) 
 	return nil
 }
 
-type lockKey struct{}
-
-func WithLock(ctx context.Context) context.Context {
-	return context.WithValue(ctx, lockKey{}, struct{}{})
+// lockKey identifies the DB whose lock is held by the running transaction.
+// It is specific to a DB because a transaction only locks its own DB.
+type lockKey struct {
+	db any
 }
 
-func IsLocked(ctx context.Context) bool {
-	_, ok := ctx.Value(lockKey{}).(struct{})
+func (r *FakeDB[T]) withLock(ctx context.Context) context.Context {
+	return context.WithValue(ctx, lockKey{db: r}, struct{}{})
+}
+
+func (r *FakeDB[T]) isLocked(ctx context.Context) bool {
+	_, ok := ctx.Value(lockKey{db: r}).(struct{})
 	return ok
 }

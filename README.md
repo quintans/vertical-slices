@@ -2,6 +2,10 @@
 
 A simple application demonstrating **one way** to structure a Go project using **Vertical Slice Architecture (VSA)**, along with **CQRS**, **Domain-Driven Design (DDD)** and **Clean Architecture (CA)** principles.
 
+> **Implementation Note**
+>
+> For simplicity, this example uses a naive fake in-memory database (`FakeDB`) that omits several real database features.
+
 ---
 
 ## 📝 Overview

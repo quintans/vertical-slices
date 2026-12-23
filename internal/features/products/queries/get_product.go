@@ -9,6 +9,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
+	"github.com/quintans/vertical-slices/internal/shared"
 )
 
 type GetProductHandler func(ctx context.Context, id uuid.UUID) (*ProductDTO, error)
@@ -43,7 +44,7 @@ func RegisterGetProductController(api huma.API, handler GetProductHandler) {
 		func(ctx context.Context, input *GetProductRequest) (*GetProductResponse, error) {
 			product, err := handler(ctx, input.ID)
 			if err != nil {
-				return nil, fmt.Errorf("getting product controller: %w", err)
+				return nil, shared.APIError(fmt.Errorf("getting product controller: %w", err))
 			}
 
 			r := &GetProductResponse{}

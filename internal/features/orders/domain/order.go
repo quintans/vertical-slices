@@ -2,16 +2,19 @@ package domain
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"uuid"
 
 	"github.com/quintans/vertical-slices/internal/lib/eventbus"
 	"github.com/quintans/vertical-slices/internal/shared/events"
+	"github.com/quintans/vertical-slices/internal/shared/fails"
 )
 
-var ErrInsufficientStock = errors.New("insufficient stock")
+var (
+	ErrInsufficientStock = fails.New(fails.ErrConflict, "insufficient stock")
+	ErrInvalidQuantity   = fails.New(fails.ErrInvalid, "quantity must be greater than zero")
+)
 
 type Order struct {
 	id        uuid.UUID
@@ -26,6 +29,10 @@ type CreateOrderPolicy interface {
 }
 
 func NewOrder(ctx context.Context, productId uuid.UUID, quantity int, policy CreateOrderPolicy) (*Order, error) {
+	if quantity <= 0 {
+		return nil, fmt.Errorf("creating order: %w", ErrInvalidQuantity)
+	}
+
 	qty, err := policy.GetProductQuantity(ctx, productId)
 	if err != nil {
 		return nil, fmt.Errorf("getting stock quantity: %w", err)
