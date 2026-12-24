@@ -49,7 +49,7 @@ func (r *FakeDB[T]) ListAll(ctx context.Context) []T {
 		defer r.mutex.RUnlock()
 	}
 
-	var list []T
+	list := make([]T, 0, len(r.data))
 	for _, v := range r.data {
 		list = append(list, v)
 	}

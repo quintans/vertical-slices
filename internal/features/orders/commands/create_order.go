@@ -10,6 +10,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/quintans/vertical-slices/internal/features/orders/domain"
 	"github.com/quintans/vertical-slices/internal/shared"
+	"github.com/quintans/vertical-slices/internal/shared/values"
 )
 
 type CreateOrderHandler func(ctx context.Context, cmd *CreateOrderCommand) (uuid.UUID, error)
@@ -77,7 +78,12 @@ func NewCreateOrderHandler(repo Creater, productRepo ProductRepo) CreateOrderHan
 	policy := createOrderPolicy{productRepo: productRepo}
 
 	return func(ctx context.Context, cmd *CreateOrderCommand) (uuid.UUID, error) {
-		order, err := domain.NewOrder(ctx, cmd.ProductID, cmd.Quantity, policy)
+		quantity, err := values.NewPositive(cmd.Quantity)
+		if err != nil {
+			return uuid.Nil(), fmt.Errorf("creating order handler: %w", err)
+		}
+
+		order, err := domain.NewOrder(ctx, cmd.ProductID, quantity, policy)
 		if err != nil {
 			return uuid.Nil(), fmt.Errorf("creating order handler: %w", err)
 		}

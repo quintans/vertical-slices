@@ -65,7 +65,7 @@ func NewListOrdersHandler(repo Lister) ListOrdersHandler {
 			dtos = append(dtos, ListItemOrderDTO{
 				ID:        p.ID(),
 				ProductID: p.ProductID(),
-				Quantity:  p.Quantity(),
+				Quantity:  p.Quantity().Int(),
 			})
 		}
 		return dtos, nil

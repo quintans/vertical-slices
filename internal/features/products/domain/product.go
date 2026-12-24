@@ -6,6 +6,7 @@ import (
 	"uuid"
 
 	"github.com/quintans/vertical-slices/internal/shared/fails"
+	"github.com/quintans/vertical-slices/internal/shared/values"
 )
 
 var ErrInsufficientStock = fails.New(fails.ErrConflict, "insufficient stock")
@@ -52,15 +53,15 @@ func (p *Product) Quantity() int {
 	return p.quantity
 }
 
-func (p *Product) IncreaseStock(quantity int) {
-	p.quantity += quantity
+func (p *Product) IncreaseStock(quantity values.Positive) {
+	p.quantity += quantity.Int()
 }
 
-func (p *Product) DecreaseStock(quantity int) error {
-	if p.quantity < quantity {
-		return fmt.Errorf("insufficient stock: have %d, want %d: %w", p.quantity, quantity, ErrInsufficientStock)
+func (p *Product) DecreaseStock(quantity values.Positive) error {
+	if p.quantity < quantity.Int() {
+		return fmt.Errorf("insufficient stock: have %d, want %d: %w", p.quantity, quantity.Int(), ErrInsufficientStock)
 	}
-	p.quantity -= quantity
+	p.quantity -= quantity.Int()
 	return nil
 }
 

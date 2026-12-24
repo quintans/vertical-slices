@@ -67,7 +67,7 @@ func NewGetOrderHandler(repo Getter) GetOrderHandler {
 		return &OrderDTO{
 			ID:        order.ID(),
 			ProductID: order.ProductID(),
-			Quantity:  order.Quantity(),
+			Quantity:  order.Quantity().Int(),
 		}, nil
 	}
 }

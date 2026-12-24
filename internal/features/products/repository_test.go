@@ -7,11 +7,16 @@ import (
 
 	"github.com/quintans/vertical-slices/internal/features/products"
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
+	"github.com/quintans/vertical-slices/internal/shared/values"
 )
 
 func TestOnlySuccessfulUpdatesChangeStoredProduct(t *testing.T) {
 	ctx := context.Background()
 	repo := products.NewRepository()
+	one, err := values.NewPositive(1)
+	if err != nil {
+		t.Fatal(err)
+	}
 	p := domain.NewProduct("P001", "Product 1", 10.99, 5)
 	if err := repo.Create(ctx, p); err != nil {
 		t.Fatal(err)
@@ -31,19 +36,19 @@ func TestOnlySuccessfulUpdatesChangeStoredProduct(t *testing.T) {
 		}
 	}
 
-	p.IncreaseStock(1)
+	p.IncreaseStock(one)
 	check("changing the created instance", 5)
 
 	read, err := repo.GetByID(ctx, p.ID())
 	if err != nil {
 		t.Fatal(err)
 	}
-	read.IncreaseStock(1)
+	read.IncreaseStock(one)
 	check("changing a read instance", 5)
 
 	boom := errors.New("boom")
 	err = repo.Update(ctx, p.ID(), func(_ context.Context, p *domain.Product) error {
-		p.IncreaseStock(1)
+		p.IncreaseStock(one)
 		return boom
 	})
 	if !errors.Is(err, boom) {
@@ -52,7 +57,7 @@ func TestOnlySuccessfulUpdatesChangeStoredProduct(t *testing.T) {
 	check("failed update", 5)
 
 	err = repo.Update(ctx, p.ID(), func(_ context.Context, p *domain.Product) error {
-		p.IncreaseStock(1)
+		p.IncreaseStock(one)
 		return nil
 	})
 	if err != nil {

@@ -11,6 +11,7 @@ import (
 	"github.com/quintans/vertical-slices/internal/infra"
 	"github.com/quintans/vertical-slices/internal/shared"
 	"github.com/quintans/vertical-slices/internal/shared/fails"
+	"github.com/quintans/vertical-slices/internal/shared/values"
 )
 
 // orderRecord is how an order is stored in the DB, the equivalent to a table row.
@@ -24,12 +25,17 @@ func newOrderRecord(o *domain.Order) orderRecord {
 	return orderRecord{
 		id:        o.ID(),
 		productID: o.ProductID(),
-		quantity:  o.Quantity(),
+		quantity:  o.Quantity().Int(),
 	}
 }
 
-func (r orderRecord) toDomain() *domain.Order {
-	return domain.HydrateOrder(r.id, r.productID, r.quantity)
+func (r orderRecord) toDomain() (*domain.Order, error) {
+	quantity, err := values.NewPositive(r.quantity)
+	if err != nil {
+		// not wrapped with %w, because corrupted data is an internal error and not an invalid request
+		return nil, fmt.Errorf("[orders repository] invalid stored order with id '%s': %v", r.id, err)
+	}
+	return domain.HydrateOrder(r.id, r.productID, quantity), nil
 }
 
 type Repo struct {
@@ -53,14 +59,18 @@ func (r *Repo) GetByID(ctx context.Context, id uuid.UUID) (*domain.Order, error)
 		return nil, fmt.Errorf("[orders repository] getting order by id '%s': %w", id, err)
 	}
 
-	return rec.toDomain(), nil
+	return rec.toDomain()
 }
 
 func (r *Repo) ListAll(ctx context.Context) ([]*domain.Order, error) {
 	records := r.db.ListAll(ctx)
 	list := make([]*domain.Order, 0, len(records))
 	for _, rec := range records {
-		list = append(list, rec.toDomain())
+		o, err := rec.toDomain()
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, o)
 	}
 	return list, nil
 }
@@ -96,7 +106,10 @@ func (r *Repo) Delete(ctx context.Context, id uuid.UUID) error {
 
 func (r *Repo) Update(ctx context.Context, id uuid.UUID, handler func(context.Context, *domain.Order) error) error {
 	err := r.db.Update(ctx, id, func(rec orderRecord) (orderRecord, error) {
-		o := rec.toDomain()
+		o, err := rec.toDomain()
+		if err != nil {
+			return orderRecord{}, err
+		}
 		if err := handler(ctx, o); err != nil {
 			return orderRecord{}, err
 		}
