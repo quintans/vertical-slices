@@ -8,6 +8,7 @@ import (
 	"uuid"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/quintans/vertical-slices/internal/shared"
 )
 
 type DeleteProductHandler func(ctx context.Context, id uuid.UUID) error
@@ -29,7 +30,7 @@ func RegisterDeleteProductController(api huma.API, handler DeleteProductHandler)
 		func(ctx context.Context, cmd *DeleteProductCommand) (*struct{}, error) {
 			err := handler(ctx, cmd.ID)
 			if err != nil {
-				return nil, fmt.Errorf("deleting product controller: %w", err)
+				return nil, shared.APIError(fmt.Errorf("deleting product controller: %w", err))
 			}
 
 			return nil, nil

@@ -9,6 +9,7 @@ import (
 	"github.com/quintans/vertical-slices/internal/features/products/domain"
 	"github.com/quintans/vertical-slices/internal/lib/eventbus"
 	"github.com/quintans/vertical-slices/internal/shared/events"
+	"github.com/quintans/vertical-slices/internal/shared/values"
 )
 
 type Updater interface {
@@ -17,8 +18,13 @@ type Updater interface {
 
 func NewOrderCreatedHandler(repo Updater) eventbus.Listener[events.OrderCreated] {
 	return func(ctx context.Context, m events.OrderCreated) error {
-		err := repo.Update(ctx, m.ProductID, func(ctx context.Context, p *domain.Product) error {
-			return p.DecreaseStock(m.Quantity)
+		quantity, err := values.NewPositive(m.Quantity)
+		if err != nil {
+			return fmt.Errorf("order created handler: %w", err)
+		}
+
+		err = repo.Update(ctx, m.ProductID, func(ctx context.Context, p *domain.Product) error {
+			return p.DecreaseStock(quantity)
 		})
 		if err != nil {
 			return fmt.Errorf("order created handler: %w", err)
